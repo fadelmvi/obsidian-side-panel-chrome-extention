@@ -1,17 +1,14 @@
 # Obsidian Notes
 
-Chrome extension to browse, search, and read Markdown notes from an Obsidian vault in Chrome's built-in side panel. The vault is opened with read-only access.
+An independent Chrome extension for browsing, searching, and reading Markdown notes from an Obsidian vault in Chrome's built-in side panel. It is not affiliated with or endorsed by Obsidian. The vault is opened with read-only access.
 
 ## Install in Chrome
 
-1. Unzip `obsidian-side-panel.zip` to a folder that you will keep in place.
-2. Open `chrome://extensions` in Chrome.
-3. Turn on **Developer mode**.
-4. Choose **Load unpacked** and select the unzipped `obsidian-side-panel` folder.
-5. Click the extension's toolbar button. The panel opens on the right.
-6. Choose **Choose vault folder** and select your Obsidian vault folder. Chrome asks you to grant read/write access to that folder.
+For the public release, install it from its Chrome Web Store listing. For local development, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select this project folder.
 
-The extension stores the selected folder handle in the browser profile. If Chrome asks again later, click the folder button in the panel and reselect the vault.
+Click the extension's toolbar button, then choose **Choose vault folder** and select your Obsidian vault folder. Chrome asks for read access to the folder you select.
+
+The extension stores the selected folder handle in the browser profile. If Chrome asks again later, click the folder button in the panel and reselect the vault. The extension does not modify note files.
 
 ## Use
 
@@ -20,4 +17,4 @@ The extension stores the selected folder handle in the browser profile. If Chrom
 - Use the back arrow or press Escape to return to the note list.
 - Use the sun/moon button to switch between light and dark themes. Your choice is remembered.
 
-The extension has no network access and sends no note content anywhere. Folder access is limited to the vault you select. Chrome extensions are not signed by the Chrome Web Store in this package; loading it unpacked requires Developer mode.
+The extension has no network access and sends no note content anywhere. Folder access is limited to the vault you select. See [Privacy Policy](PRIVACY.md).
