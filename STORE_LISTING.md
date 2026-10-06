@@ -10,13 +10,14 @@ Browse and read Markdown notes from your Obsidian vault in Chrome's side panel.
 
 ## Detailed description
 
-Keep your Obsidian vault close while you browse. Obsidian Notes opens in Chrome's side panel and lets you choose a vault folder, search Markdown file names and paths, and read note text without leaving the current tab.
+Keep your Obsidian vault close while you browse. Obsidian Notes opens in Chrome's side panel and lets you choose a vault folder, browse it one folder at a time, and read notes without leaving the current tab.
 
 Features:
 
-- Browse Markdown files in a vault folder you choose.
-- Search file names and folder paths.
-- Read notes in a distraction-free side-panel view.
+- Browse vault folders with a breadcrumb path to move between levels.
+- Read notes with Markdown formatting, including headings, lists, emphasis, and code.
+- Open Markdown and web links, or copy each link from the icon beside it.
+- Resume at the last folder and note when you reopen the side panel.
 - Switch between light and dark themes.
 - Keep note content on your device. The extension does not send notes to a server.
 
@@ -29,6 +30,7 @@ Browse and read Markdown files from a user-selected Obsidian vault folder in Chr
 ## Permission justification
 
 - `sidePanel`: displays the vault browser and note reader in Chrome's side panel.
+- `clipboardWrite`: copies a link address only when the user clicks its copy button; the extension does not read clipboard contents.
 - Folder access: the user selects a folder with Chrome's folder picker; the extension requests read-only access to that selected folder.
 
 The extension does not request host permissions and does not communicate with a server.

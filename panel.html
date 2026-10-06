@@ -21,8 +21,11 @@
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.1A8.5 8.5 0 0 1 8.9 3.6 8.6 8.6 0 1 0 20.4 15.1Z"/></svg>
       </button>
-      <button id="vaultButton" class="icon-button" title="Choose or reconnect a vault" aria-label="Choose vault">
+      <button id="vaultButton" class="icon-button" title="Choose a different vault folder" aria-label="Choose another vault">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4v-9.5Z"/><path d="M9 20v-6h6v6"/></svg>
+      </button>
+      <button id="forgetVault" class="icon-button hidden" title="Forget saved vault and clear panel" aria-label="Forget saved vault">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
       </button>
     </header>
 
@@ -32,34 +35,31 @@
       </div>
       <span class="eyebrow">OBSIDIAN · CHROME</span>
       <h1>Your notes, always close.</h1>
-      <p>Choose your Obsidian vault folder. The extension reads Markdown files directly from that folder.</p>
+      <p id="setupDescription">Choose your Obsidian vault folder. The extension reads Markdown files directly from that folder.</p>
       <button id="chooseVault" class="primary">Choose vault folder</button>
-      <p class="hint">Folder access is only granted after you choose it. Your data is never sent to a server.</p>
+      <p id="setupHint" class="hint">Your vault choice and reading position are saved in this browser. Your data is never sent to a server.</p>
     </section>
 
     <main id="workspace" class="workspace hidden">
-      <div class="toolbar">
-        <label class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="Search notes…" autocomplete="off"></label>
-      </div>
+      <nav id="breadcrumbs" class="breadcrumbs" aria-label="Vault path"></nav>
       <div id="error" class="error hidden" role="status"></div>
-      <div id="noteList" class="note-list" aria-label="Notes"></div>
+      <div id="noteList" class="note-list" aria-label="Vault contents"></div>
       <section id="detail" class="detail hidden">
         <div class="detail-heading">
-          <button id="backButton" class="back-button" aria-label="Back to notes" title="Back to notes">
+          <button id="backButton" class="back-button" aria-label="Close note and return to folder" title="Close note and return to folder">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           </button>
           <div class="detail-title-wrap">
             <span class="file-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4V20.25H6z"/><path d="M14 3.75v4h4M9 12h6M9 15.5h6"/></svg></span>
             <span id="noteTitle" class="note-title"></span>
           </div>
-          <span class="read-only-label">READ ONLY</span>
           <button id="themeButtonDetail" class="icon-button theme-toggle" type="button" title="Switch to light mode" aria-label="Switch to light mode">
             <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
             <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.1A8.5 8.5 0 0 1 8.9 3.6 8.6 8.6 0 1 0 20.4 15.1Z"/></svg>
           </button>
         </div>
-        <article id="noteContent" class="note-content" aria-label="Note content"></article>
-        <div class="detail-footer"><span>Markdown · Read only</span><span id="wordCount">0 words</span></div>
+        <article id="noteContent" class="note-content markdown-body" aria-label="Note content"></article>
+        <div class="detail-footer"><span>Markdown</span><span id="wordCount">0 words</span></div>
       </section>
     </main>
     <script src="panel.js"></script>
