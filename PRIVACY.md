@@ -8,7 +8,7 @@ Obsidian Notes is an independent Chrome extension. It is not affiliated with or 
 
 The extension does not collect, transmit, sell, or share your notes, file names, browsing activity, or usage data. It does not make network requests, use analytics, or include advertising.
 
-When you choose a vault folder, Chrome grants the extension read access to that folder. The extension reads Markdown files in the selected folder and displays them in the side panel. It does not edit or upload those files.
+When you choose a vault folder, Chrome grants the extension access to that folder. The extension reads Markdown files in the selected folder and displays them in the side panel. Editing requires write access; if a saved vault has only read access, the extension requests write access when you start editing and saves your changes to that Markdown file. It does not upload notes or make other changes to your files.
 
 The extension stores the selected folder handle in the browser's local IndexedDB so it can reconnect to the vault later. It stores your theme preference, current folder, and open note path in local storage. This information stays in your browser profile and is not synchronized to a server by the extension.
 

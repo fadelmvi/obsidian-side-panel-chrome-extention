@@ -194,6 +194,7 @@ button.breadcrumb-item:hover { color: var(--text); text-decoration: underline; }
 .back-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .detail-title-wrap { min-width: 0; flex: 1; display: flex; align-items: center; gap: 8px; }
 .note-content {
+  display: block;
   min-height: 0;
   flex: 1;
   margin: 10px 11px 0;
@@ -210,6 +211,27 @@ button.breadcrumb-item:hover { color: var(--text); text-decoration: underline; }
   scrollbar-color: var(--scrollbar-thumb) transparent;
   scrollbar-width: thin;
 }
+.note-editor {
+  width: calc(100% - 22px);
+  resize: none;
+  color: var(--text);
+  font: 13px/1.7 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+.note-editor:focus { outline-offset: -3px; }
+.done-button {
+  min-height: 32px;
+  flex: none;
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.done-button:hover { background: var(--surface-hover); }
 .markdown-body > :first-child { margin-top: 0; }
 .markdown-body > :last-child { margin-bottom: 0; }
 .markdown-body p { margin: 0 0 13px; }
@@ -284,6 +306,7 @@ button.breadcrumb-item:hover { color: var(--text); text-decoration: underline; }
   color: var(--muted);
   font-size: 10px;
 }
+.detail-footer span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note-row {
   position: relative;
   width: 100%;

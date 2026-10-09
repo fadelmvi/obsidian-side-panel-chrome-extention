@@ -35,9 +35,9 @@
       </div>
       <span class="eyebrow">OBSIDIAN · CHROME</span>
       <h1>Your notes, always close.</h1>
-      <p id="setupDescription">Choose your Obsidian vault folder. The extension reads Markdown files directly from that folder.</p>
+      <p id="setupDescription">Choose your Obsidian vault folder. The extension reads and edits Markdown files directly in that folder.</p>
       <button id="chooseVault" class="primary">Choose vault folder</button>
-      <p id="setupHint" class="hint">Your vault choice and reading position are saved in this browser. Your data is never sent to a server.</p>
+      <p id="setupHint" class="hint">Your vault choice and reading position are saved in this browser. Your notes stay on your device.</p>
     </section>
 
     <main id="workspace" class="workspace hidden">
@@ -53,13 +53,18 @@
             <span class="file-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.75h8l4 4V20.25H6z"/><path d="M14 3.75v4h4M9 12h6M9 15.5h6"/></svg></span>
             <span id="noteTitle" class="note-title"></span>
           </div>
+          <button id="editButton" class="icon-button" type="button" title="Edit note" aria-label="Edit note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg>
+          </button>
+          <button id="doneButton" class="done-button hidden" type="button">Done</button>
           <button id="themeButtonDetail" class="icon-button theme-toggle" type="button" title="Switch to light mode" aria-label="Switch to light mode">
             <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
             <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.1A8.5 8.5 0 0 1 8.9 3.6 8.6 8.6 0 1 0 20.4 15.1Z"/></svg>
           </button>
         </div>
         <article id="noteContent" class="note-content markdown-body" aria-label="Note content"></article>
-        <div class="detail-footer"><span>Markdown</span><span id="wordCount">0 words</span></div>
+        <textarea id="noteEditor" class="note-content note-editor hidden" aria-label="Edit Markdown note" spellcheck="false"></textarea>
+        <div class="detail-footer"><span id="saveStatus" aria-live="polite">Click Edit to make changes</span><span id="wordCount">0 words</span></div>
       </section>
     </main>
     <script src="panel.js"></script>

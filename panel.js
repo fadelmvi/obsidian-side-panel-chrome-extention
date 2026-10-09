@@ -11,6 +11,10 @@ const noteList = $("noteList");
 const breadcrumbs = $("breadcrumbs");
 const detail = $("detail");
 const noteContent = $("noteContent");
+const noteEditor = $("noteEditor");
+const saveStatus = $("saveStatus");
+const editButton = $("editButton");
+const doneButton = $("doneButton");
 const errorBox = $("error");
 const themeButtons = document.querySelectorAll(".theme-toggle");
 
@@ -19,6 +23,10 @@ let savedVaultHandle = null;
 let notes = [];
 let folders = [];
 let currentNote = null;
+let currentMarkdown = "";
+let isEditing = false;
+let savePromise = null;
+let finishOnSave = false;
 
 let savedViewState = {};
 try {
@@ -41,10 +49,10 @@ function showSetupForSavedVault(hasSavedVault) {
   const button = $("chooseVault");
   $("setupDescription").textContent = hasSavedVault
     ? "Your Obsidian vault is saved. Reconnect access to continue where you left off."
-    : "Choose your Obsidian vault folder. The extension reads Markdown files directly from that folder.";
+    : "Choose your Obsidian vault folder. The extension reads and edits Markdown files directly in that folder.";
   $("setupHint").textContent = hasSavedVault
-    ? "If access is denied, use the folder button above to choose a vault. Your data stays in this browser."
-    : "Your vault choice and reading position are saved in this browser. Your data is never sent to a server.";
+    ? "If access is denied, use the folder button above to choose a vault. Editing requires write access to your notes."
+    : "Your vault choice and reading position are saved in this browser. Editing a note requires write access and saves changes in your vault.";
   button.textContent = hasSavedVault ? "Reconnect to vault" : "Choose vault folder";
 }
 
@@ -317,6 +325,102 @@ function renderMarkdown(markdown) {
   }
 }
 
+function updateWordCount(markdown) {
+  const count = markdown.trim() ? markdown.trim().split(/\s+/).length : 0;
+  $("wordCount").textContent = count + (count === 1 ? " word" : " words");
+}
+
+function finishEditing(status = "Saved") {
+  isEditing = false;
+  finishOnSave = false;
+  noteEditor.classList.add("hidden");
+  noteContent.classList.remove("hidden");
+  editButton.classList.remove("hidden");
+  doneButton.classList.add("hidden");
+  renderMarkdown(currentMarkdown);
+  updateWordCount(currentMarkdown);
+  saveStatus.textContent = status;
+}
+
+async function beginEditing() {
+  if (isEditing || !currentNote) return;
+  clearError();
+  const note = currentNote;
+  try {
+    const permission = await note.handle.requestPermission({ mode: "readwrite" });
+    if (currentNote !== note) return;
+    if (permission !== "granted") {
+      saveStatus.textContent = "Edit access was not granted";
+      showError("Allow edit access to this vault to change the note.");
+      return;
+    }
+
+    noteEditor.value = currentMarkdown;
+    isEditing = true;
+    noteContent.classList.add("hidden");
+    noteEditor.classList.remove("hidden");
+    editButton.classList.add("hidden");
+    doneButton.classList.remove("hidden");
+    saveStatus.textContent = "Editing · click Done to save";
+    noteEditor.focus();
+    noteEditor.setSelectionRange(noteEditor.value.length, noteEditor.value.length);
+  } catch (error) {
+    saveStatus.textContent = "Could not start editing";
+    showError("Could not edit note: " + error.message);
+  }
+}
+
+async function writeNote(note, markdown) {
+  const writable = await note.handle.createWritable();
+  try {
+    await writable.write(markdown);
+    await writable.close();
+  } catch (error) {
+    if (typeof writable.abort === "function") await writable.abort().catch(() => {});
+    throw error;
+  }
+}
+
+function saveEditedNote(forceFinish = false) {
+  if (!isEditing) return Promise.resolve(true);
+  if (forceFinish) finishOnSave = true;
+  if (savePromise) return savePromise;
+
+  savePromise = (async () => {
+    if (noteEditor.value === currentMarkdown) {
+      if (finishOnSave || document.activeElement !== noteEditor) finishEditing("Saved");
+      return true;
+    }
+
+    const note = currentNote;
+    saveStatus.textContent = "Saving…";
+    try {
+      while (isEditing && note === currentNote) {
+        const markdown = noteEditor.value;
+        if (markdown === currentMarkdown) break;
+        await writeNote(note, markdown);
+        currentMarkdown = markdown;
+      }
+
+      updateWordCount(currentMarkdown);
+      clearError();
+      if (noteEditor.value === currentMarkdown && (finishOnSave || document.activeElement !== noteEditor)) {
+        finishEditing("Saved");
+      } else {
+        saveStatus.textContent = noteEditor.value === currentMarkdown ? "Saved" : "Saving changes…";
+      }
+      return true;
+    } catch (error) {
+      saveStatus.textContent = "Save failed · click to retry";
+      showError("Could not save note: " + error.message);
+      return false;
+    }
+  })().finally(() => {
+    savePromise = null;
+  });
+  return savePromise;
+}
+
 async function hasPermission(handle, request = false) {
   const options = { mode: "read" };
   if (await handle.queryPermission(options) === "granted") return true;
@@ -502,6 +606,7 @@ async function openFolder(folder) {
 }
 
 async function navigateToFolder(path) {
+  if (!await saveEditedNote(true)) return;
   currentFolderPath = path;
   selectedNotePath = "";
   currentNote = null;
@@ -515,17 +620,24 @@ async function navigateToFolder(path) {
 }
 
 async function openNote(note) {
+  if (isEditing && !await saveEditedNote(true)) return;
   clearError();
   try {
     const file = await note.handle.getFile();
     const text = await file.text();
-    const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     currentNote = note;
+    currentMarkdown = text;
     selectedNotePath = note.path;
     saveViewState();
     $("noteTitle").textContent = note.path;
     renderMarkdown(text);
-    $("wordCount").textContent = wordCount + (wordCount === 1 ? " word" : " words");
+    updateWordCount(text);
+    saveStatus.textContent = "Click Edit to make changes";
+    noteContent.classList.remove("hidden");
+    noteEditor.classList.add("hidden");
+    editButton.classList.remove("hidden");
+    doneButton.classList.add("hidden");
+    isEditing = false;
     noteList.classList.add("hidden");
     detail.classList.remove("hidden");
     document.body.classList.add("is-reading");
@@ -536,8 +648,10 @@ async function openNote(note) {
   }
 }
 
-function backToNotes() {
+async function backToNotes() {
+  if (!await saveEditedNote(true)) return;
   currentNote = null;
+  currentMarkdown = "";
   selectedNotePath = "";
   saveViewState();
   noteContent.textContent = "";
@@ -566,9 +680,10 @@ async function chooseVault() {
     if (!window.showDirectoryPicker) {
       throw new Error("Folder picker unavailable. Use the latest desktop version of Chrome.");
     }
-    const handle = await window.showDirectoryPicker({ id: "obsidian-vault", mode: "read" });
+    const handle = await window.showDirectoryPicker({ id: "obsidian-vault", mode: "readwrite" });
     selectedNotePath = "";
     currentNote = null;
+    currentMarkdown = "";
     currentFolderPath = "";
     saveViewState();
     await connectVault(handle, true);
@@ -607,6 +722,12 @@ $("chooseVault").addEventListener("click", reconnectOrChooseVault);
 $("vaultButton").addEventListener("click", chooseVault);
 $("forgetVault").addEventListener("click", clearSavedVault);
 $("backButton").addEventListener("click", backToNotes);
+editButton.addEventListener("click", () => void beginEditing());
+doneButton.addEventListener("click", () => void saveEditedNote(true));
+noteEditor.addEventListener("input", () => {
+  saveStatus.textContent = "Unsaved changes · click Done to save";
+  updateWordCount(noteEditor.value);
+});
 for (const button of themeButtons) {
   button.addEventListener("click", () => {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -614,7 +735,9 @@ for (const button of themeButtons) {
   });
 }
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && document.body.classList.contains("is-reading")) backToNotes();
+  if (event.key !== "Escape" || !document.body.classList.contains("is-reading")) return;
+  event.preventDefault();
+  void backToNotes();
 });
 
 (async function init() {
