@@ -310,10 +310,10 @@ button.breadcrumb-item:hover { color: var(--text); text-decoration: underline; }
 .note-row {
   position: relative;
   width: 100%;
-  min-height: 45px;
+  min-height: 28px;
   display: block;
-  margin: 2px 0;
-  padding: 7px 10px 7px 12px;
+  margin: 1px 0;
+  padding: 4px 10px 4px 12px;
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 9px;
@@ -321,11 +321,11 @@ button.breadcrumb-item:hover { color: var(--text); text-decoration: underline; }
   text-align: left;
   transition: background .14s ease, border-color .14s ease;
 }
-.note-row::before { position: absolute; top: 10px; bottom: 10px; left: 0; width: 2px; border-radius: 2px; background: transparent; content: ""; }
+.note-row::before { position: absolute; top: 7px; bottom: 7px; left: 0; width: 2px; border-radius: 2px; background: transparent; content: ""; }
 .note-row:hover { background: var(--surface-hover); }
 .note-row.active { border-color: var(--border-strong); background: var(--accent-wash); }
 .note-row.active::before { background: var(--accent); }
-.note-row strong { display: block; overflow: hidden; color: var(--text); font-size: 12px; font-weight: 560; text-overflow: ellipsis; white-space: nowrap; }
+.note-row strong { display: block; overflow: hidden; color: color-mix(in srgb, var(--text) 40%, var(--muted) 60%); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .note-row small { display: block; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .folder-row { display: flex; align-items: center; gap: 9px; }
 .folder-row svg { width: 17px; height: 17px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
