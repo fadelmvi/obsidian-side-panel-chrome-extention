@@ -6,11 +6,11 @@ Obsidian Notes
 
 ## Short description
 
-Browse, read, and edit Markdown notes from your Obsidian vault in Chrome's side panel.
+Browse and edit Markdown notes with shared or per-tab views in Chrome's side panel.
 
 ## Detailed description
 
-Keep your Obsidian vault close while you browse. Obsidian Notes opens in Chrome's side panel and lets you choose a vault folder, browse it one folder at a time, and read notes without leaving the current tab.
+Keep your Obsidian vault close while you browse. Obsidian Notes opens in Chrome's side panel and lets you choose a vault folder, browse it one folder at a time, and read or edit notes without leaving the current tab. Set the panel to share the same folder and note across all tabs, or keep a separate view for each tab.
 
 Features:
 
@@ -23,7 +23,7 @@ Features:
 - Switch between light and dark themes.
 - Keep note content on your device. The extension does not send notes to a server.
 
-The extension accesses only the folder you select. It writes changes only when you edit and save a note. This is an independent community project and is not affiliated with or endorsed by Obsidian.
+The extension accesses only the folder you select. It writes changes only when you edit and save a note, and it does not send note contents to a server. This is an independent community project and is not affiliated with or endorsed by Obsidian.
 
 ## Single purpose
 
