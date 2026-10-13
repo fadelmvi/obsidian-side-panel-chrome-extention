@@ -13,6 +13,7 @@ The extension stores the selected folder handle in the browser profile. Closing 
 ## Use
 
 - Open folders one level at a time, then select a note to read it. The breadcrumb path returns to any parent folder.
+- Use the **Panel** selector beside the breadcrumb to share the same folder and note across all tabs or keep a separate view for each tab.
 - Click the pencil icon in the note header to edit its Markdown, then click **Done** to save.
 - Use the back arrow or press Escape to save and close the note. The footer shows the save status.
 - Use the copy icon beside a link to copy that URL or email address. Markdown links and web URLs in the rendered note can be opened.

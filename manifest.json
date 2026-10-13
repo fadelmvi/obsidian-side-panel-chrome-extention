@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Obsidian Notes",
   "version": "1.2.3",
-  "description": "Browse, read, and edit your Obsidian Markdown notes in Chrome's side panel.",
+  "description": "Browse and edit Obsidian notes with shared or per-tab side panel views.",
   "minimum_chrome_version": "114",
   "permissions": ["sidePanel", "clipboardWrite"],
   "icons": {

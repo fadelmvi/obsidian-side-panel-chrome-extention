@@ -41,7 +41,16 @@
     </section>
 
     <main id="workspace" class="workspace hidden">
-      <nav id="breadcrumbs" class="breadcrumbs" aria-label="Vault path"></nav>
+      <div class="path-toolbar">
+        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Vault path"></nav>
+        <label class="panel-mode-control" title="Choose whether the panel keeps the same folder and note across tabs">
+          <span>Panel</span>
+          <select id="panelModeSelect" aria-label="Panel content across tabs">
+            <option value="shared">All tabs</option>
+            <option value="per-tab">Per tab</option>
+          </select>
+        </label>
+      </div>
       <div id="error" class="error hidden" role="status"></div>
       <div id="noteList" class="note-list" aria-label="Vault contents"></div>
       <section id="detail" class="detail hidden">

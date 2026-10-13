@@ -2,6 +2,8 @@ const DB_NAME = "obsidian-side-panel";
 const STORE_NAME = "settings";
 const HANDLE_KEY = "vaultHandle";
 const VIEW_STATE_KEY = "obsidian-view-state";
+const VIEW_MODE_KEY = "obsidian-panel-state-mode";
+const TAB_VIEW_STATE_PREFIX = VIEW_STATE_KEY + ":tab:";
 
 const $ = (id) => document.getElementById(id);
 const setup = $("setup");
@@ -15,6 +17,7 @@ const noteEditor = $("noteEditor");
 const saveStatus = $("saveStatus");
 const editButton = $("editButton");
 const doneButton = $("doneButton");
+const panelModeSelect = $("panelModeSelect");
 const errorBox = $("error");
 const themeButtons = document.querySelectorAll(".theme-toggle");
 
@@ -27,22 +30,159 @@ let currentMarkdown = "";
 let isEditing = false;
 let savePromise = null;
 let finishOnSave = false;
+let activeTabId = null;
+let activeWindowId = null;
+let activationSequence = 0;
+let pendingTabContext = null;
 
-let savedViewState = {};
+let panelStateMode = "shared";
 try {
-  savedViewState = JSON.parse(localStorage.getItem(VIEW_STATE_KEY) || "{}");
+  panelStateMode = localStorage.getItem(VIEW_MODE_KEY) === "per-tab" ? "per-tab" : "shared";
 } catch (_) {}
-if (!savedViewState || typeof savedViewState !== "object" || Array.isArray(savedViewState)) savedViewState = {};
-let selectedNotePath = typeof savedViewState.notePath === "string" ? savedViewState.notePath : "";
-let currentFolderPath = typeof savedViewState.folderPath === "string" ? savedViewState.folderPath : "";
+let selectedNotePath = "";
+let currentFolderPath = "";
+
+function viewStateStorageKey(mode = panelStateMode, tabId = activeTabId) {
+  return mode === "per-tab" && Number.isInteger(tabId)
+    ? TAB_VIEW_STATE_PREFIX + tabId
+    : VIEW_STATE_KEY;
+}
+
+function loadViewState() {
+  let viewState = {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem(viewStateStorageKey()) || "{}");
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) viewState = parsed;
+  } catch (_) {}
+  selectedNotePath = typeof viewState.notePath === "string" ? viewState.notePath : "";
+  currentFolderPath = typeof viewState.folderPath === "string" ? viewState.folderPath : "";
+}
 
 function saveViewState() {
   try {
-    localStorage.setItem(VIEW_STATE_KEY, JSON.stringify({
+    localStorage.setItem(viewStateStorageKey(), JSON.stringify({
       notePath: selectedNotePath,
       folderPath: currentFolderPath
     }));
   } catch (_) {}
+}
+
+function clearSavedViewStates() {
+  try {
+    for (let index = localStorage.length - 1; index >= 0; index--) {
+      const key = localStorage.key(index);
+      if (key === VIEW_STATE_KEY || key?.startsWith(TAB_VIEW_STATE_PREFIX)) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch (_) {}
+}
+
+async function getActiveTabContext() {
+  try {
+    const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    const tab = tabs[0];
+    return {
+      tabId: Number.isInteger(tab?.id) ? tab.id : null,
+      windowId: Number.isInteger(tab?.windowId) ? tab.windowId : null
+    };
+  } catch (_) {
+    return { tabId: null, windowId: null };
+  }
+}
+
+function resetNoteViewForTabChange() {
+  currentNote = null;
+  currentMarkdown = "";
+  isEditing = false;
+  noteContent.replaceChildren();
+  noteEditor.value = "";
+  $("noteTitle").textContent = "";
+  saveStatus.textContent = "Click Edit to make changes";
+  editButton.classList.remove("hidden");
+  doneButton.classList.add("hidden");
+  detail.classList.add("hidden");
+  noteList.classList.remove("hidden");
+  document.body.classList.remove("is-reading");
+}
+
+async function activateTabView(tabId, windowId, sequence = activationSequence) {
+  if (sequence !== activationSequence || !Number.isInteger(tabId)) return;
+  activeTabId = tabId;
+  if (activeWindowId === null && Number.isInteger(windowId)) activeWindowId = windowId;
+  if (panelStateMode !== "per-tab") return;
+
+  loadViewState();
+  resetNoteViewForTabChange();
+  clearError();
+  await refreshNotes();
+}
+
+async function handleTabActivated({ tabId, windowId }) {
+  if (activeWindowId === null && Number.isInteger(windowId)) activeWindowId = windowId;
+  if (windowId !== activeWindowId) return;
+  const sequence = ++activationSequence;
+  if (tabId === activeTabId) {
+    pendingTabContext = null;
+    return;
+  }
+  if (isEditing && !await saveEditedNote(true)) {
+    pendingTabContext = { tabId, windowId, sequence };
+    showError("Save the open note with Done before switching its panel to another tab.");
+    return;
+  }
+  pendingTabContext = null;
+  await activateTabView(tabId, windowId, sequence);
+}
+
+async function finishPendingTabSwitch() {
+  if (!pendingTabContext) return false;
+  const pending = pendingTabContext;
+  pendingTabContext = null;
+  await activateTabView(pending.tabId, pending.windowId, pending.sequence);
+  return true;
+}
+
+function handlePanelModeChange() {
+  const nextMode = panelModeSelect.value === "per-tab" ? "per-tab" : "shared";
+  if (nextMode === panelStateMode) return;
+  if (nextMode === "per-tab" && !Number.isInteger(activeTabId)) {
+    panelModeSelect.value = panelStateMode;
+    showError("Could not identify the active browser tab. Reopen the side panel and try again.");
+    return;
+  }
+
+  try {
+    localStorage.setItem(viewStateStorageKey(nextMode, activeTabId), JSON.stringify({
+      notePath: selectedNotePath,
+      folderPath: currentFolderPath
+    }));
+    localStorage.setItem(VIEW_MODE_KEY, nextMode);
+    panelStateMode = nextMode;
+    panelModeSelect.value = nextMode;
+    clearError();
+  } catch (error) {
+    panelModeSelect.value = panelStateMode;
+    showError("Could not save the panel setting: " + error.message);
+  }
+}
+
+async function syncPanelStateFromStorage(event) {
+  const modeChanged = event.key === VIEW_MODE_KEY;
+  const viewStateChanged = event.key === viewStateStorageKey();
+  if (!modeChanged && !viewStateChanged) return;
+  if (isEditing && !await saveEditedNote(true)) {
+    showError("Save the open note with Done before loading the panel state from another window.");
+    return;
+  }
+  if (modeChanged) {
+    panelStateMode = event.newValue === "per-tab" ? "per-tab" : "shared";
+    panelModeSelect.value = panelStateMode;
+  }
+  loadViewState();
+  resetNoteViewForTabChange();
+  clearError();
+  await refreshNotes();
 }
 
 function showSetupForSavedVault(hasSavedVault) {
@@ -607,6 +747,7 @@ async function openFolder(folder) {
 
 async function navigateToFolder(path) {
   if (!await saveEditedNote(true)) return;
+  if (await finishPendingTabSwitch()) return;
   currentFolderPath = path;
   selectedNotePath = "";
   currentNote = null;
@@ -621,6 +762,7 @@ async function navigateToFolder(path) {
 
 async function openNote(note) {
   if (isEditing && !await saveEditedNote(true)) return;
+  if (await finishPendingTabSwitch()) return;
   clearError();
   try {
     const file = await note.handle.getFile();
@@ -650,6 +792,7 @@ async function openNote(note) {
 
 async function backToNotes() {
   if (!await saveEditedNote(true)) return;
+  if (await finishPendingTabSwitch()) return;
   currentNote = null;
   currentMarkdown = "";
   selectedNotePath = "";
@@ -705,7 +848,7 @@ async function clearSavedVault() {
     currentFolderPath = "";
     noteContent.textContent = "";
     $("noteTitle").textContent = "";
-    localStorage.removeItem(VIEW_STATE_KEY);
+    clearSavedViewStates();
     vaultLabel.textContent = "Choose a vault to get started";
     $("noteCount").textContent = "Your local notes";
     $("forgetVault").classList.add("hidden");
@@ -722,8 +865,23 @@ $("chooseVault").addEventListener("click", reconnectOrChooseVault);
 $("vaultButton").addEventListener("click", chooseVault);
 $("forgetVault").addEventListener("click", clearSavedVault);
 $("backButton").addEventListener("click", backToNotes);
+panelModeSelect.addEventListener("change", handlePanelModeChange);
+window.addEventListener("storage", (event) => {
+  void syncPanelStateFromStorage(event);
+});
+chrome.tabs?.onActivated?.addListener((info) => {
+  void handleTabActivated(info);
+});
+chrome.tabs?.onRemoved?.addListener((tabId) => {
+  try {
+    localStorage.removeItem(TAB_VIEW_STATE_PREFIX + tabId);
+  } catch (_) {}
+});
 editButton.addEventListener("click", () => void beginEditing());
-doneButton.addEventListener("click", () => void saveEditedNote(true));
+doneButton.addEventListener("click", async () => {
+  if (!await saveEditedNote(true)) return;
+  await finishPendingTabSwitch();
+});
 noteEditor.addEventListener("input", () => {
   saveStatus.textContent = "Unsaved changes · click Done to save";
   updateWordCount(noteEditor.value);
@@ -742,6 +900,11 @@ window.addEventListener("keydown", (event) => {
 
 (async function init() {
   try {
+    const tabContext = await getActiveTabContext();
+    activeTabId = tabContext.tabId;
+    activeWindowId = tabContext.windowId;
+    panelModeSelect.value = panelStateMode;
+    loadViewState();
     const handle = await loadHandle();
     if (handle) {
       savedVaultHandle = handle;

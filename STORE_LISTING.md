@@ -15,6 +15,7 @@ Keep your Obsidian vault close while you browse. Obsidian Notes opens in Chrome'
 Features:
 
 - Browse vault folders with a breadcrumb path to move between levels.
+- Share the current folder and note across all tabs or keep a separate panel view for each tab.
 - Read notes with Markdown formatting, including headings, lists, emphasis, and code.
 - Use the edit button to change Markdown, then click **Done** to save.
 - Open Markdown and web links, or copy each link from the icon beside it.

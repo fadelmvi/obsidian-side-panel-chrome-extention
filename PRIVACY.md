@@ -10,7 +10,7 @@ The extension does not collect, transmit, sell, or share your notes, file names,
 
 When you choose a vault folder, Chrome grants the extension access to that folder. The extension reads Markdown files in the selected folder and displays them in the side panel. Editing requires write access; if a saved vault has only read access, the extension requests write access when you start editing and saves your changes to that Markdown file. It does not upload notes or make other changes to your files.
 
-The extension stores the selected folder handle in the browser's local IndexedDB so it can reconnect to the vault later. It stores your theme preference, current folder, and open note path in local storage. This information stays in your browser profile and is not synchronized to a server by the extension.
+The extension stores the selected folder handle in the browser's local IndexedDB so it can reconnect to the vault later. It stores your theme preference and panel view in local storage. Depending on your panel setting, the current folder and open note are shared across tabs or kept separately for each tab. This information stays in your browser profile and is not synchronized to a server by the extension.
 
 The `clipboardWrite` permission is used only when you click the copy icon beside a link. It copies that link's address to your clipboard; the extension does not read clipboard contents. Clicking a web link opens its destination in a browser tab.
 
